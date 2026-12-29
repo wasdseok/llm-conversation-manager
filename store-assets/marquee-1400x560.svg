@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="560" viewBox="0 0 1400 560">
+  <defs>
+    <linearGradient id="bg" x1="55" y1="25" x2="1355" y2="548" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#0C1020"/>
+      <stop offset=".58" stop-color="#202449"/>
+      <stop offset="1" stop-color="#4B28A0"/>
+    </linearGradient>
+    <linearGradient id="button" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#7197FF"/>
+      <stop offset="1" stop-color="#7049DF"/>
+    </linearGradient>
+    <filter id="shadow" x="-30%" y="-30%" width="160%" height="160%">
+      <feDropShadow dx="0" dy="18" stdDeviation="22" flood-color="#050611" flood-opacity=".45"/>
+    </filter>
+  </defs>
+  <rect width="1400" height="560" fill="url(#bg)"/>
+  <circle cx="1320" cy="30" r="290" fill="#886AFF" opacity=".1"/>
+  <circle cx="55" cy="550" r="240" fill="#5A8DFF" opacity=".1"/>
+  <g transform="translate(102 112)">
+    <rect width="92" height="92" rx="26" fill="url(#button)" filter="url(#shadow)"/>
+    <path d="M20 26c0-7 6-13 13-13h45c7 0 13 6 13 13v31c0 7-6 13-13 13H53L34 87c-4 4-11 1-11-5V69c-2-2-3-6-3-9V26z" transform="translate(-8 0)" fill="#fff"/>
+    <path d="M40 44l8 8 18-20" fill="none" stroke="#6547D8" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="0" y="139" fill="#B9C5E7" font-family="Arial, sans-serif" font-size="17" font-weight="700" letter-spacing="2.4">PRIVATE • LOCAL • SAFE</text>
+    <text x="0" y="198" fill="#FFFFFF" font-family="Arial, sans-serif" font-size="52" font-weight="800">Your AI conversations,</text>
+    <text x="0" y="257" fill="#FFFFFF" font-family="Arial, sans-serif" font-size="52" font-weight="800">under your control.</text>
+    <text x="0" y="310" fill="#C6CEE5" font-family="Arial, sans-serif" font-size="21">Select · Export · Delete — without a developer server</text>
+  </g>
+  <g transform="translate(820 60)" filter="url(#shadow)">
+    <rect width="470" height="440" rx="26" fill="#171B2A" stroke="#7370AE"/>
+    <text x="30" y="48" fill="#FFFFFF" font-family="Arial, sans-serif" font-size="22" font-weight="800">LLM Conversation Manager</text>
+    <rect x="30" y="73" width="410" height="55" rx="12" fill="#27304A"/>
+    <text x="49" y="106" fill="#CFD8F3" font-family="Arial, sans-serif" font-size="15">Conversations stay on this device</text>
+    <rect x="30" y="151" width="195" height="52" rx="12" fill="url(#button)"/>
+    <text x="54" y="184" fill="#FFFFFF" font-family="Arial, sans-serif" font-size="16" font-weight="800">LOAD OPEN LIST</text>
+    <rect x="239" y="151" width="201" height="52" rx="12" fill="#202537" stroke="#4C5267"/>
+    <text x="273" y="184" fill="#FFFFFF" font-family="Arial, sans-serif" font-size="16" font-weight="800">SELECT FOUND</text>
+    <g transform="translate(30 226)">
+      <rect width="410" height="58" rx="12" fill="#252A3B"/>
+      <rect x="17" y="16" width="25" height="25" rx="7" fill="#7359E4"/>
+      <path d="M23 28l5 5 9-11" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/>
+      <text x="58" y="36" fill="#FFFFFF" font-family="Arial, sans-serif" font-size="16">Quarterly planning notes</text>
+    </g>
+    <g transform="translate(30 297)">
+      <rect width="410" height="58" rx="12" fill="#252A3B"/>
+      <rect x="17" y="16" width="25" height="25" rx="7" fill="#7359E4"/>
+      <path d="M23 28l5 5 9-11" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/>
+      <text x="58" y="36" fill="#FFFFFF" font-family="Arial, sans-serif" font-size="16">Product research summary</text>
+    </g>
+    <rect x="30" y="378" width="245" height="42" rx="10" fill="url(#button)"/>
+    <text x="73" y="405" fill="#FFFFFF" font-family="Arial, sans-serif" font-size="15" font-weight="800">EXPORT SELECTED</text>
+    <rect x="287" y="378" width="153" height="42" rx="10" fill="#C94452"/>
+    <text x="319" y="405" fill="#FFFFFF" font-family="Arial, sans-serif" font-size="15" font-weight="800">DELETE</text>
+  </g>
+</svg>

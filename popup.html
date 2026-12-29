@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>LLM Conversation Manager</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <header>
+    <img src="icons/icon-48.png" width="40" height="40" alt="">
+    <div>
+      <h1 data-i18n="title">LLM Conversation Manager</h1>
+      <p data-i18n="subtitle">Open a supported site, then use the Manage chats button.</p>
+    </div>
+  </header>
+  <main>
+    <div class="providers">
+      <button type="button" data-url="https://chatgpt.com/" data-provider="ChatGPT">ChatGPT</button>
+      <button type="button" data-url="https://claude.ai/" data-provider="Claude">Claude</button>
+      <button type="button" data-url="https://gemini.google.com/" data-provider="Gemini">Gemini</button>
+    </div>
+    <section>
+      <h2 data-i18n="privacyTitle">Local and private by design</h2>
+      <p data-i18n="privacyBody">No analytics, ads, external server, cookie access, or authentication-token access.</p>
+      <button class="link-button" type="button" data-action="privacy" data-i18n="privacyLink">Read the privacy policy</button>
+    </section>
+  </main>
+  <footer data-i18n="disclaimer">Independent extension. Not affiliated with OpenAI, Anthropic, or Google.</footer>
+  <script src="popup.js"></script>
+</body>
+</html>

@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>LLMCM virtual-history fixture</title>
+  <style>
+    * { box-sizing: border-box; }
+    html, body { height: 100%; margin: 0; }
+    body { overflow: hidden; background: #101218; color: #f4f5f7; font: 15px/1.5 system-ui, sans-serif; }
+    .app { display: grid; grid-template-columns: 320px 1fr; height: 100%; }
+    aside { min-height: 0; display: flex; flex-direction: column; border-right: 1px solid #292c34; background: #17191f; }
+    .brand { padding: 20px 18px 14px; font-size: 19px; font-weight: 800; }
+    .pinned { padding: 0 10px 8px; }
+    .history-scroll { min-height: 0; flex: 1; overflow-y: auto; padding: 0 8px 30px; }
+    nav a { display: block; overflow: hidden; min-height: 38px; padding: 8px 10px; border-radius: 8px; color: #dfe2e8; text-decoration: none; text-overflow: ellipsis; white-space: nowrap; }
+    main { padding: 70px; background: radial-gradient(circle at 70% 0, #202438, #101218 48%); }
+    .card { max-width: 720px; padding: 26px; border: 1px solid #303440; border-radius: 18px; background: #191c24; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <aside>
+      <div class="brand">Virtual AI Workspace</div>
+      <nav class="pinned" aria-label="Pinned conversations"></nav>
+      <nav class="history-scroll" aria-label="Conversation history"></nav>
+    </aside>
+    <main>
+      <div class="card">
+        <h1>Virtual history stress fixture</h1>
+        <p>763 conversations load in small batches. An unrelated text node changes continuously to reproduce a busy React-style sidebar.</p>
+      </div>
+    </main>
+  </div>
+  <script>
+    const TOTAL = 763;
+    const PINNED = 3;
+    const MATCHING = 650;
+    const FIXED_WINDOW = new URLSearchParams(location.search).get("mode") === "fixed";
+    const pinned = document.querySelector(".pinned");
+    const history = document.querySelector(".history-scroll");
+    const heartbeat = document.createTextNode("·");
+    let loaded = PINNED;
+    let pending = false;
+    let wasAtBottom = false;
+
+    function appendLink(container, index) {
+      const link = document.createElement("a");
+      link.href = `https://chatgpt.com/c/fixture-${String(index).padStart(4, "0")}`;
+      link.textContent = index <= MATCHING
+        ? `보안 회귀 테스트 ${String(index).padStart(4, "0")}`
+        : `일반 대화 ${String(index).padStart(4, "0")}`;
+      link.title = link.textContent;
+      container.appendChild(link);
+    }
+
+    for (let index = 1; index <= PINNED; index += 1) appendLink(pinned, index);
+
+    function appendBatch() {
+      if (FIXED_WINDOW) history.replaceChildren();
+      const end = Math.min(TOTAL, loaded + 40);
+      for (let index = loaded + 1; index <= end; index += 1) appendLink(history, index);
+      history.appendChild(heartbeat);
+      loaded = end;
+      pending = false;
+      document.title = `Loaded ${loaded} of ${TOTAL}`;
+    }
+
+    appendBatch();
+    history.addEventListener("scroll", () => {
+      const atBottom = history.scrollTop + history.clientHeight >= history.scrollHeight - 48;
+      if (FIXED_WINDOW && !atBottom) {
+        wasAtBottom = false;
+        return;
+      }
+      if (FIXED_WINDOW && wasAtBottom) return;
+      if (!atBottom || pending || loaded >= TOTAL) return;
+      wasAtBottom = true;
+      pending = true;
+      setTimeout(appendBatch, 120);
+    });
+
+    setInterval(() => {
+      heartbeat.data = heartbeat.data === "·" ? " " : "·";
+    }, 180);
+
+  </script>
+  <script src="../src/core.js"></script>
+  <script src="../src/adapters.js"></script>
+  <script>
+    globalThis.LLMCM.adapters.detectPlatform = () => "chatgpt";
+    globalThis.chrome = {
+      runtime: {
+        id: "fixture-extension",
+        getURL(path) {
+          return new URL(`../${path}`, location.href).href;
+        },
+        onMessage: { addListener() {} },
+        async sendMessage() {
+          return { ok: false, error: "Not available in the local fixture" };
+        }
+      }
+    };
+  </script>
+  <script>
+    // The in-app browser deliberately reports automation clicks as untrusted.
+    // Relax only the click guard in this local fixture so the scan/search UI can
+    // be exercised without changing the packaged extension's trust boundary.
+    globalThis.__LLMCM_FIXTURE_ALLOW_UNTRUSTED__ = true;
+    fetch("../src/content.js")
+      .then(response => response.text())
+      .then(source => {
+        const guard = "if (!event.isTrusted) return;";
+        const fixtureGuard = "if (!event.isTrusted && !globalThis.__LLMCM_FIXTURE_ALLOW_UNTRUSTED__) return;";
+        const handlerIndex = source.indexOf("function handleClick(event)");
+        const guardIndex = source.indexOf(guard, handlerIndex);
+        if (handlerIndex < 0 || guardIndex < 0) throw new Error("Could not locate the fixture-only event guard");
+        const fixtureSource = `${source.slice(0, guardIndex)}${fixtureGuard}${source.slice(guardIndex + guard.length)}`;
+        (0, eval)(`${fixtureSource}\n//# sourceURL=llmcm-content-fixture.js`);
+      })
+      .catch(error => console.error("LLMCM fixture failed", error));
+  </script>
+</body>
+</html>

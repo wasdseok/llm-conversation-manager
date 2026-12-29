@@ -1,0 +1,67 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Provider markup seen on 2026-12-27</title>
+<style>.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; }</style>
+<!-- Reduced copies of the live sidebar, message, and menu markup with fictional text. -->
+<main id="chatgpt">
+  <nav aria-label="Chat history"><section>
+    <div data-sidebar-archive-chatgpt-id="gpt-1" role="group"><div><a href="https://chatgpt.com/c/gpt-1" aria-label="One">One</a></div>
+      <div><button aria-label="Pin">p</button><button aria-label="Actions" aria-haspopup="menu">m</button></div></div>
+    <div data-sidebar-archive-chatgpt-id="gpt-2" role="group"><div><a href="https://chatgpt.com/c/gpt-2" aria-label="Two">Two</a></div>
+      <div><button aria-label="Pin">p</button><button aria-label="Actions" aria-haspopup="menu">m</button></div></div>
+  </section></nav>
+  <div>
+    <div data-virtualized-turn><div data-turn-key="t1">
+      <h4 class="sr" data-conversation-role="user">You said:</h4>
+      <div data-chatgpt-search-unit-key="t1:0:user"><div dir="auto">Question one</div><div data-markdown-copy="exclude">10:00</div></div>
+      <div data-chatgpt-search-unit-key="t1:1:assistant"><h4 class="sr" data-conversation-role="assistant">ChatGPT said:</h4><p>First</p><ul><li>a</li><li>b</li></ul><p>Last<br>line</p><pre><code>if x:
+    y</code></pre></div>
+    </div></div>
+  </div>
+</main>
+<main id="claude">
+  <nav><ul><li><a href="https://claude.ai/chat/cl-1">One</a><button data-action="row" aria-haspopup="menu" aria-label="One more options">m</button></li>
+    <li><a href="https://claude.ai/chat/cl-2">Two</a><button data-action="row" aria-haspopup="menu" aria-label="Two more options">m</button></li></ul></nav>
+  <div data-testid="user-message"><p>Question one</p></div>
+  <div data-testid="assistant-message" data-is-streaming="false"><h3 class="sr" data-find-omitted>Claude replied: Answer</h3><div><p>Answer</p></div>
+    <div data-testid="message-actions" role="toolbar"><button>Copy</button><time>10:00</time></div></div>
+</main>
+<main id="gemini">
+  <nav><div data-test-id="conversation"><a href="https://gemini.google.com/app/ge-1"><span data-test-id="conversation-title">One</span></a><button data-test-id="actions-menu-button" aria-haspopup="menu">m</button></div>
+    <div data-test-id="conversation"><a href="https://gemini.google.com/app/ge-2"><span data-test-id="conversation-title">Two</span></a><button data-test-id="actions-menu-button" aria-haspopup="menu">m</button></div></nav>
+  <section data-test-id="user-query" aria-label="You"><p>Question one</p></section>
+  <section data-test-id="model-response"><div><p><span>Answer</span></p><div data-hide-from-message-actions><h3>Choose an option</h3><span>Next</span></div></div>
+    <div role="toolbar"><button>thumb_up</button></div></section>
+</main>
+<pre id="result">not run</pre>
+<script src="../src/core.js"></script>
+<script src="../src/adapters.js"></script>
+<script>
+  const failures = [];
+  const equal = (label, actual, expected) => {
+    if (JSON.stringify(actual) !== JSON.stringify(expected)) failures.push(`${label}: ${JSON.stringify(actual)}`);
+  };
+  const api = globalThis.LLMCM.adapters;
+  const expected = {
+    chatgpt: [["user", "Question one"], ["assistant", "First\n\na\nb\n\nLast\nline\n\nif x:\n    y"]],
+    claude: [["user", "Question one"], ["assistant", "Answer"]],
+    gemini: [["user", "Question one"], ["assistant", "Answer"]]
+  };
+  try {
+    for (const main of document.querySelectorAll("main")) {
+      const adapter = api.adapters[main.id];
+      const messages = api.renderedMessageSnapshot(document, main.id, { scope: main }).messages;
+      equal(`${main.id} messages`, messages.map(item => [item.role, item.content]), expected[main.id]);
+      equal(`${main.id} titles`, adapter.collectLinks(document).map(item => item.title), ["One", "Two"]);
+      main.querySelectorAll("nav a").forEach(link => {
+        let row = link;
+        while (row.querySelectorAll(adapter.ui.menuButton).length === 0) row = row.parentElement;
+        equal(`${main.id} menu button`, [row.querySelectorAll(adapter.ui.menuButton).length, row.querySelectorAll("a").length], [1, 1]);
+      });
+    }
+    equal("gemini title", api.cleanTitle("Draft - Google Gemini", "gemini"), "Draft");
+  } catch (error) {
+    failures.push(error.stack);
+  }
+  document.querySelector("#result").textContent = failures.length ? `FAILED\n${failures.join("\n")}` : "PASSED";
+</script>

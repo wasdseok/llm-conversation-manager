@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="440" height="280" viewBox="0 0 440 280">
+  <defs>
+    <linearGradient id="bg" x1="22" y1="10" x2="421" y2="274" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#101525"/>
+      <stop offset=".55" stop-color="#21254A"/>
+      <stop offset="1" stop-color="#4B2AA7"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="58" y1="38" x2="164" y2="150" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#6F96FF"/>
+      <stop offset="1" stop-color="#7653E7"/>
+    </linearGradient>
+    <filter id="shadow" x="-30%" y="-30%" width="160%" height="160%">
+      <feDropShadow dx="0" dy="10" stdDeviation="12" flood-color="#070916" flood-opacity=".4"/>
+    </filter>
+  </defs>
+  <rect width="440" height="280" rx="22" fill="url(#bg)"/>
+  <circle cx="393" cy="42" r="95" fill="#8268FF" opacity=".12"/>
+  <circle cx="42" cy="270" r="105" fill="#5A8DFF" opacity=".11"/>
+  <g filter="url(#shadow)">
+    <rect x="42" y="39" width="104" height="104" rx="29" fill="url(#accent)"/>
+    <path d="M66 66c0-8 6-14 14-14h49c8 0 14 6 14 14v34c0 8-6 14-14 14h-28l-21 18c-5 4-12 1-12-5v-14c-7-1-12-7-12-14V66z" fill="#fff"/>
+    <path d="M95 84l9 9 19-21" fill="none" stroke="#6445D8" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <text x="170" y="70" fill="#BFC8E7" font-family="Arial, sans-serif" font-size="14" font-weight="700" letter-spacing="1.8">PRIVATE • LOCAL • SAFE</text>
+  <text x="170" y="101" fill="#FFFFFF" font-family="Arial, sans-serif" font-size="25" font-weight="800">LLM Conversation</text>
+  <text x="170" y="132" fill="#FFFFFF" font-family="Arial, sans-serif" font-size="25" font-weight="800">Manager</text>
+  <g transform="translate(42 174)">
+    <rect width="356" height="64" rx="14" fill="#151A2B" stroke="#7E72D5" stroke-opacity=".7"/>
+    <rect x="17" y="18" width="28" height="28" rx="8" fill="#7058E6"/>
+    <path d="M24 31l5 5 10-12" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="60" y="29" fill="#FFFFFF" font-family="Arial, sans-serif" font-size="15" font-weight="700">SELECT • EXPORT • DELETE</text>
+    <text x="60" y="49" fill="#AEB8D4" font-family="Arial, sans-serif" font-size="12">ChatGPT · Claude · Gemini</text>
+  </g>
+</svg>

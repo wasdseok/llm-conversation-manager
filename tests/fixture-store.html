@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>AI Workspace</title>
+  <style>
+    /* Fictional workspace used only for Store screenshots. */
+    * { box-sizing: border-box; }
+    html, body { height: 100%; margin: 0; }
+    body { overflow: hidden; background: #101218; color: #f4f5f7; font: 15px/1.6 "Segoe UI", "Malgun Gothic", system-ui, sans-serif; }
+    .app { display: grid; grid-template-columns: 290px 1fr; height: 100%; }
+    aside { min-height: 0; display: flex; flex-direction: column; border-right: 1px solid #292c34; background: #17191f; }
+    .brand { padding: 20px 18px 12px; font-size: 18px; font-weight: 700; }
+    .history-scroll { min-height: 0; flex: 1; overflow-y: auto; padding: 0 8px 30px; }
+    nav a { display: block; overflow: hidden; padding: 8px 10px; border-radius: 8px; color: #dfe2e8; text-decoration: none; text-overflow: ellipsis; white-space: nowrap; }
+    nav a[aria-current="page"] { background: #292c35; }
+    main { padding: 44px 470px 40px 40px; background: radial-gradient(circle at 60% 0, #202438, #101218 55%); }
+    h1 { margin: 0 0 28px; font-size: 23px; line-height: 1.3; }
+    .turn { margin: 0 0 20px; padding: 15px 18px; border: 1px solid #2d313a; border-radius: 15px; background: #1b1e27; }
+    .turn.user { margin-left: 56px; background: #253051; border-color: #34416a; }
+    .turn p { margin: 0 0 8px; }
+    .turn p:last-child { margin: 0; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <aside>
+      <div class="brand">AI Workspace</div>
+      <nav class="history-scroll" aria-label="Conversation history"></nav>
+    </aside>
+    <main></main>
+  </div>
+  <script>
+    const korean = navigator.language.toLowerCase().startsWith("ko");
+    document.documentElement.lang = korean ? "ko" : "en";
+    const text = korean ? {
+      topics: ["제주 여행 일정", "주간 회의 요약", "영문 이메일 다듬기", "파이썬 오류 해결", "블로그 글 초안", "저녁 메뉴 추천",
+        "발표 자료 구성", "엑셀 함수 질문", "독서 모임 질문", "운동 루틴 짜기", "이사 체크리스트", "제품 소개 문구"],
+      parts: ["", " 수정", " 추가 질문", " 정리", " 최종", " 다른 버전"],
+      turns: [["user", ["3박 4일 제주 여행 일정을 짜 줘. 렌터카는 있어."]],
+        ["assistant", ["동선이 겹치지 않게 지역별로 나눴어요.", "첫째 날은 애월과 한림, 둘째 날은 서귀포, 셋째 날은 성산과 우도, 마지막 날은 공항 근처입니다."]],
+        ["user", ["비 오는 날 갈 만한 곳도 알려 줘."]],
+        ["assistant", ["실내 위주로는 미술관, 아쿠아리움, 오름 근처 카페를 추천해요."]]]
+    } : {
+      topics: ["Weekend trip plan", "Weekly meeting summary", "Email rewrite", "Python error help", "Blog post draft", "Dinner ideas",
+        "Presentation outline", "Spreadsheet formula", "Book club questions", "Workout routine", "Moving checklist", "Product blurb"],
+      parts: ["", " edits", " follow-up", " notes", " final", " alternate version"],
+      turns: [["user", ["Plan a four-day coastal trip. We have a rental car."]],
+        ["assistant", ["I grouped the stops by area so you never backtrack.", "Day one covers the harbor, day two the south beaches, day three the island ferry, and day four stays near the airport."]],
+        ["user", ["What if it rains?"]],
+        ["assistant", ["Try the art museum, the aquarium, or a long lunch in the old town."]]]
+    };
+    const titles = text.parts.flatMap(part => text.topics.map(topic => topic + part));
+    const nav = document.querySelector("nav");
+    titles.forEach((title, index) => {
+      const link = document.createElement("a");
+      link.href = `https://chatgpt.com/c/sample-${String(index + 1).padStart(4, "0")}`;
+      link.textContent = link.title = title;
+      if (index === 0) link.setAttribute("aria-current", "page");
+      nav.append(link);
+    });
+    const main = document.querySelector("main");
+    const heading = document.createElement("h1");
+    heading.textContent = titles[0];
+    main.append(heading);
+    for (const [role, paragraphs] of text.turns) {
+      const turn = document.createElement("div");
+      turn.className = `turn ${role}`;
+      turn.append(...paragraphs.map(value => Object.assign(document.createElement("p"), { textContent: value })));
+      main.append(turn);
+    }
+    globalThis.chrome = { runtime: {
+      id: "store-fixture",
+      getURL: path => new URL(`../${path}`, location.href).href,
+      onMessage: { addListener() {} },
+      sendMessage: async () => ({ ok: false, error: "Not available in the local fixture" })
+    } };
+  </script>
+  <script src="../src/core.js"></script>
+  <script src="../src/adapters.js"></script>
+  <script>globalThis.LLMCM.adapters.detectPlatform = () => "chatgpt";</script>
+  <script src="../src/content.js"></script>
+</body>
+</html>

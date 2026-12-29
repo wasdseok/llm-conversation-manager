@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Fast export fixture</title>
+  <style>
+    * { box-sizing: border-box; }
+    html, body { height: 100%; margin: 0; }
+    body { overflow: hidden; color: #eef0f5; background: #11131a; font: 15px/1.5 system-ui, sans-serif; }
+    .app { display: grid; grid-template-columns: 280px 1fr; height: 100%; }
+    aside { padding: 22px 12px; border-right: 1px solid #30333c; }
+    nav a { display: block; padding: 10px; color: inherit; text-decoration: none; }
+    main { overflow-y: auto; }
+    .conversation { max-width: 760px; margin: 0 auto; padding: 40px 30px 80px; }
+    article { min-height: 150px; margin: 18px 0; padding: 20px; border: 1px solid #343844; border-radius: 14px; }
+    article[data-message-author-role="user"] { background: #202b4a; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <aside>
+      <h1>Fast export fixture</h1>
+      <nav aria-label="Conversation history"></nav>
+    </aside>
+    <main>
+      <section class="conversation">
+        <h1>Source conversation 1</h1>
+      </section>
+    </main>
+  </div>
+  <output id="fixture-state" aria-label="Fixture metrics">ready</output>
+  <script>
+    globalThis.__fastExportFixture = {
+      activeRequests: 0,
+      maxActiveRequests: 0,
+      requestCalls: [],
+      downloads: []
+    };
+    const fixtureOutput = document.querySelector("#fixture-state");
+    function updateFixtureOutput() {
+      const fixture = globalThis.__fastExportFixture;
+      fixtureOutput.textContent = JSON.stringify({
+        activeRequests: fixture.activeRequests,
+        maxActiveRequests: fixture.maxActiveRequests,
+        requestCalls: fixture.requestCalls,
+        downloads: fixture.downloads.map(download => ({
+          filename: download.filename,
+          conversationSections: download.conversationSections
+        }))
+      });
+    }
+
+    const nav = document.querySelector("nav");
+    const fixtureSweepMode = new URLSearchParams(location.search).get("mode") === "sweep";
+    for (let index = 1; index <= 4; index += 1) {
+      const id = `source-${String(index).padStart(3, "0")}`;
+      const link = document.createElement("a");
+      link.href = `https://chatgpt.com/c/${id}`;
+      link.textContent = `Source conversation ${index}`;
+      if (index === 1) link.setAttribute("aria-current", "page");
+      nav.appendChild(link);
+    }
+
+    const conversation = document.querySelector(".conversation");
+    for (let index = 0; index < 20; index += 1) {
+      const article = document.createElement("article");
+      if (!fixtureSweepMode) article.dataset.testid = `conversation-turn-${index}`;
+      article.dataset.messageAuthorRole = index % 2 === 0 ? "user" : "assistant";
+      article.dataset.messageId = `current-message-${index}`;
+      article.textContent = `${article.dataset.messageAuthorRole} message ${index}`;
+      conversation.appendChild(article);
+    }
+
+    const nativeAnchorClick = HTMLAnchorElement.prototype.click;
+    HTMLAnchorElement.prototype.click = function fixtureDownloadClick() {
+      if (!this.download) return nativeAnchorClick.call(this);
+      const filename = this.download;
+      fetch(this.href)
+        .then(response => response.text())
+        .then(body => {
+          globalThis.__fastExportFixture.downloads.push({
+            filename,
+            body,
+            conversationSections: (body.match(/class="conversation"/g) || []).length
+          });
+          updateFixtureOutput();
+        });
+    };
+  </script>
+  <script src="/src/core.js?v=120"></script>
+  <script src="/src/adapters.js?v=120"></script>
+  <script>
+    history.replaceState({}, "", `/c/source-001${fixtureSweepMode ? "?mode=sweep" : ""}`);
+    globalThis.LLMCM.adapters.detectPlatform = () => "chatgpt";
+    const fixtureIdFromUrl = url => {
+      try {
+        return new URL(url, location.origin).pathname.match(/\/c\/([^/?#]+)\/?$/)?.[1] || null;
+      } catch {
+        return null;
+      }
+    };
+    globalThis.LLMCM.adapters.adapters.chatgpt.idFromUrl = fixtureIdFromUrl;
+    globalThis.LLMCM.adapters.adapters.chatgpt.extractFromDocument = (documentRef, url) => (
+      globalThis.LLMCM.adapters.extractFromDocument(
+        documentRef,
+        url,
+        "chatgpt",
+        fixtureIdFromUrl
+      )
+    );
+    globalThis.chrome = {
+      runtime: {
+        id: "fixture-extension",
+        getURL(path) {
+          return new URL(`/${path}`, location.origin).href;
+        },
+        onMessage: {
+          addListener(listener) {
+            globalThis.__fastExportFixture.contentListener = listener;
+          }
+        },
+        async sendMessage(message) {
+          if (message.type === "LLMCM_EXPORT_DELAY") {
+            await new Promise(resolve => setTimeout(resolve, message.delayMs));
+            return { ok: true };
+          }
+          if (message.type !== "LLMCM_OPEN_AND_EXTRACT") {
+            return { ok: false, error: "Unsupported fixture message" };
+          }
+          const fixture = globalThis.__fastExportFixture;
+          fixture.requestCalls.push(message.conversation.id);
+          fixture.activeRequests += 1;
+          fixture.maxActiveRequests = Math.max(fixture.maxActiveRequests, fixture.activeRequests);
+          updateFixtureOutput();
+          try {
+            if (message.conversation.id === "source-001" && fixture.contentListener) {
+              return await new Promise(resolve => {
+                fixture.contentListener({
+                   type: "LLMCM_EXTRACT_CURRENT",
+                   platform: "chatgpt",
+                   expectedId: "source-001",
+                   expectedTitle: "Source conversation 1",
+                   expectedNavigationUrl: location.href,
+                   freshNavigation: true
+                }, { id: "fixture-extension" }, resolve);
+              });
+            }
+            await new Promise(resolve => setTimeout(resolve, 220));
+            const index = message.conversation.id.split("-").at(-1);
+            return {
+              ok: true,
+              conversation: {
+                ...message.conversation,
+                messages: [
+                  { id: `${index}-u`, role: "user", content: `question ${index}` },
+                  { id: `${index}-a`, role: "assistant", content: `answer ${index}` }
+                ],
+                metadata: {
+                  source: "rendered-page",
+                  extractionMethod: "single-pass-dom",
+                  completeness: "bounded-rendered",
+                  reachedTop: true,
+                  reachedBottom: true
+                }
+              }
+            };
+          } finally {
+            fixture.activeRequests -= 1;
+            updateFixtureOutput();
+          }
+        }
+      }
+    };
+
+    globalThis.__LLMCM_FIXTURE_ALLOW_UNTRUSTED__ = true;
+    fetch("/src/content.js?v=120")
+      .then(response => response.text())
+      .then(source => {
+        const fixtureSource = source
+          .replace('attachShadow({ mode: "closed" })', 'attachShadow({ mode: "open" })')
+          .replace(
+            'const navigation = performance.getEntriesByType?.("navigation")?.[0];',
+            'const navigation = { name: location.href };'
+          )
+          .replaceAll(
+            "if (!event.isTrusted) return;",
+            "if (!event.isTrusted && !globalThis.__LLMCM_FIXTURE_ALLOW_UNTRUSTED__) return;"
+          )
+          .replaceAll(
+            "if (!event.isTrusted) {",
+            "if (!event.isTrusted && !globalThis.__LLMCM_FIXTURE_ALLOW_UNTRUSTED__) {"
+          );
+        (0, eval)(`${fixtureSource}\n//# sourceURL=llmcm-fast-export-fixture.js`);
+      })
+      .catch(error => console.error("Fast export fixture failed", error));
+  </script>
+</body>
+</html>
